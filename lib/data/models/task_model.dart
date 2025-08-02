@@ -1,8 +1,9 @@
 import 'package:hive/hive.dart';
+import '../../domain/entities/task.dart';
 
-part 'task_model.g.dart';
+part 'task_model.g.dart';  
 
-@HiveType(typeId: 0)
+@HiveType(typeId: 0)  
 class TaskModel extends HiveObject {
   @HiveField(0)
   final String id;
@@ -23,7 +24,7 @@ class TaskModel extends HiveObject {
   final DateTime? dueDate;
 
   @HiveField(6)
-  final String priority; // "High", "Medium", "Low"
+  final String priority;
 
   TaskModel({
     required this.id,
@@ -34,4 +35,30 @@ class TaskModel extends HiveObject {
     this.dueDate,
     required this.priority,
   });
+}
+
+extension TaskModelMapper on TaskModel {
+  Task toEntity() {
+    return Task(
+      id: id,
+      title: title,
+      description: description,
+      isCompleted: isCompleted,
+      createdAt: createdAt,
+      dueDate: dueDate,
+      priority: priority,
+    );
+  }
+
+  static TaskModel fromEntity(Task task) {
+    return TaskModel(
+      id: task.id,
+      title: task.title,
+      description: task.description,
+      isCompleted: task.isCompleted,
+      createdAt: task.createdAt,
+      dueDate: task.dueDate,
+      priority: task.priority,
+    );
+  }
 }

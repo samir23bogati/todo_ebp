@@ -4,6 +4,9 @@ import 'package:uuid/uuid.dart';
 import '../../domain/entities/task.dart';
 import '../bloc/task_bloc.dart';
 import '../bloc/task_event.dart';
+import 'package:ebp_todoapp/presentation/widgets/exports.dart';
+
+
 
 class AddEditTaskPage extends StatefulWidget {
   final Task? task;
@@ -73,61 +76,119 @@ class _AddEditTaskPageState extends State<AddEditTaskPage> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+  final screenHeight = MediaQuery.of(context).size.height;
+  final labelFontSize = screenWidth * 0.045;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.task == null ? 'Add Task' : 'Edit Task'),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-              TextFormField(
-                initialValue: _title,
-                decoration: const InputDecoration(labelText: 'Title *'),
-                validator: (value) =>
-                    (value == null || value.trim().isEmpty) ? 'Required' : null,
-                onSaved: (value) => _title = value!.trim(),
+      backgroundColor: Colors.grey.shade100,
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: screenWidth * 0.05,
+            vertical: screenHeight * 0.02,
+          ),
+          child: Card(
+            elevation: 6,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.05,
+                vertical: screenHeight * 0.03,
               ),
-              const SizedBox(height: 12),
-              TextFormField(
-                initialValue: _description,
-                decoration: const InputDecoration(labelText: 'Description'),
-                maxLines: 3,
-                onSaved: (value) => _description = value?.trim(),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ResponsiveInputContainer(
+                      child: TextFormField(
+                        initialValue: _title,
+                        style: TextStyle(fontSize: labelFontSize),
+                        decoration: InputDecoration(
+                          labelText: 'Title *',
+                          labelStyle: TextStyle(fontSize: labelFontSize),
+                          border: InputBorder.none,
+                        ),
+                        validator: (value) => (value == null || value.trim().isEmpty) ? 'Required' : null,
+                        onSaved: (value) => _title = value!.trim(),
+                      ),
+                    ),
+
+                    const ResponsiveVerticalSpace(0.02),
+
+                    ResponsiveInputContainer(
+                      child: TextFormField(
+                        initialValue: _description,
+                        style: TextStyle(fontSize: labelFontSize * 0.9),
+                        maxLines: 3,
+                        decoration: InputDecoration(
+                          labelText: 'Description',
+                          labelStyle: TextStyle(fontSize: labelFontSize),
+                          border: InputBorder.none,
+                        ),
+                        onSaved: (value) => _description = value?.trim(),
+                      ),
+                    ),
+
+                    const ResponsiveVerticalSpace(0.02),
+
+                    ResponsiveInputContainer(
+                      child: DropdownButtonFormField<String>(
+                        value: _priority,
+                        decoration: InputDecoration(
+                          labelText: 'Priority',
+                          labelStyle: TextStyle(fontSize: labelFontSize),
+                          border: InputBorder.none,
+                        ),
+                        items: priorities
+                            .map((p) => DropdownMenuItem(
+                                  value: p,
+                                  child: Text(p, style: TextStyle(fontSize: labelFontSize)),
+                                ))
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null) setState(() => _priority = val);
+                        },
+                      ),
+                    ),
+
+                    const ResponsiveVerticalSpace(0.03),
+
+                    ResponsiveInputContainer(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _dueDate == null
+                                  ? 'No due date selected'
+                                  : 'Due: ${_dueDate!.toLocal().toString().split(' ')[0]}',
+                              style: TextStyle(fontSize: labelFontSize * 0.9),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _selectDueDate,
+                            child: Text(
+                              'Select Due Date',
+                              style: TextStyle(fontSize: labelFontSize),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const ResponsiveVerticalSpace(0.04),
+
+                    ResponsiveButton(
+                      label: widget.task == null ? 'Add Task' : 'Save Changes',
+                      onPressed: _save,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                value: _priority,
-                decoration: const InputDecoration(labelText: 'Priority'),
-                items: priorities
-                    .map((p) => DropdownMenuItem(value: p, child: Text(p)))
-                    .toList(),
-                onChanged: (val) {
-                  if (val != null) setState(() => _priority = val);
-                },
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(_dueDate == null
-                        ? 'No due date selected'
-                        : 'Due: ${_dueDate!.toLocal().toString().split(' ')[0]}'),
-                  ),
-                  TextButton(
-                    onPressed: _selectDueDate,
-                    child: const Text('Select Due Date'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _save,
-                child: Text(widget.task == null ? 'Add Task' : 'Save Changes'),
-              )
-            ],
+            ),
           ),
         ),
       ),
